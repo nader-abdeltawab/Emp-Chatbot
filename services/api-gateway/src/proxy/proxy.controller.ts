@@ -1,4 +1,4 @@
-import { Controller, All, Req, Res, UseGuards } from '@nestjs/common';
+import { Controller, All, Req, Res, UseGuards, HttpException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { ProxyService } from './proxy.service';
@@ -22,7 +22,7 @@ export class ProxyController {
         try {
             const responseData = await this.proxyService.proxyRequest(
                 req.method,
-                req.url, // This should capture /123 if controller is api/chats... wait.
+                req.originalUrl, // This should capture /123 if controller is api/chats... wait.
                 // If controller is 'api/chats', req.url might be just '/123'. 
                 // Let's rely on req.originalUrl to be safe, but we need to strip nothing if chat service logic expects /api/chats
 
@@ -31,7 +31,7 @@ export class ProxyController {
             );
             res.status(200).json(responseData);
         } catch (error: any) {
-            if (error.response) { // HttpException
+            if (error instanceof HttpException) {
                 res.status(error.getStatus()).json(error.getResponse());
             } else {
                 res.status(500).json({ message: 'Internal Server Error' });
