@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package chat;
+
+service ChatService {
+  // Initiates a new chat session
+  rpc StartChat (StartChatRequest) returns (StartChatResponse);
+  
+  // Sends a message in an existing session
+  rpc SendMessage (SendMessageRequest) returns (SendMessageResponse);
+  
+  // Retrieves chat history
+  rpc GetHistory (GetHistoryRequest) returns (GetHistoryResponse);
+}
+
+message StartChatRequest {
+  string user_id = 1;
+}
+
+message StartChatResponse {
+  string session_id = 1;
+  string welcome_message = 2;
+}
+
+message SendMessageRequest {
+  string session_id = 1;
+  string user_id = 2;
+  string content = 3;
+}
+
+message SendMessageResponse {
+  string content = 1;
+  string timestamp = 2;
+}
+
+message GetHistoryRequest {
+  string session_id = 1;
+  string user_id = 2;
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+message Message {
+  string role = 1; // "user" or "bot"
+  string content = 2;
+  string timestamp = 3;
+}
+
+message GetHistoryResponse {
+  repeated Message messages = 1;
+}
