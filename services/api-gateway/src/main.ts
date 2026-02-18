@@ -9,9 +9,9 @@ async function bootstrap() {
   app.enableCors();
   app.use(helmet());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  // Global prefix is optional, but if we do 'api/chats' in controller, we might not need it global if auth is '/auth'.
-  // However, usually API Gateways might have a global prefix. Detailed plan didn't specify, but standard is usually no prefix or /api.
-  // Given AuthController is at 'auth', let's keep it root level to match previous express: /auth/login.
+
+  // Set global prefix to match Postman collection routes
+  app.setGlobalPrefix('api');
 
   await app.listen(3000);
 }

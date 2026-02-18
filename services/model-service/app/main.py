@@ -1,6 +1,17 @@
 from fastapi import FastAPI
 from app.api.routes import router as api_router
 from app.core.config import settings
+import logging
+import sys
+
+# Configure logging to output to stdout
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)]
+)
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title=settings.PROJECT_NAME)
 
@@ -12,4 +23,5 @@ def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("app.main:app", host="0.0.0.0", port=50051, reload=True)
+    # Set reload=False to prevent double-loading the heavy AI model
+    uvicorn.run("app.main:app", host="0.0.0.0", port=50051, reload=False)

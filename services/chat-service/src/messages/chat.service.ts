@@ -5,6 +5,7 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { ChatSession, ChatSessionDocument } from './schemas/chat.schema';
 import { firstValueFrom } from 'rxjs';
+import { MetricsClient } from './metrics.client';
 
 @Injectable()
 export class ChatService {
@@ -14,11 +15,19 @@ export class ChatService {
         @InjectModel(ChatSession.name) private chatModel: Model<ChatSessionDocument>,
         private httpService: HttpService,
         private configService: ConfigService,
+        private metricsClient: MetricsClient,
     ) { }
 
     async createChat(userId: string, title?: string): Promise<ChatSession> {
-        const newChat = new this.chatModel({ userId, title });
-        return newChat.save();
+        try {
+            const newChat = new this.chatModel({ userId, title });
+            const savedChat = await newChat.save();
+            await this.metricsClient.reportEvent('chat_created', userId, savedChat._id.toString(), { title });
+            return savedChat;
+        } catch (error) {
+            this.logger.error(`Failed to create chat: ${error.message}`, error.stack);
+            throw error;
+        }
     }
 
     async getUserChats(userId: string): Promise<ChatSession[]> {
@@ -34,7 +43,11 @@ export class ChatService {
         if (!chat) throw new Error('Chat not found');
 
         chat.messages.push({ sender, content, timestamp: new Date() });
-        return chat.save();
+        const savedChat = await chat.save();
+
+        await this.metricsClient.reportEvent('message_sent', chat.userId, chatId, { sender, length: content.length });
+
+        return savedChat;
     }
 
     async getAIResponse(chatId: string, context: { role: string, content: string }[]) {
@@ -50,6 +63,14 @@ export class ChatService {
 
             const response$ = this.httpService.post(`${modelServiceUrl}/predict`, payload);
             const response = await firstValueFrom(response$);
+
+            // Report AI metrics
+            await this.metricsClient.reportEvent('ai_response_generated', 'system', chatId, {
+                tokensUsed: response.data.tokens_used,
+                confidence: response.data.confidence_score,
+                modelId: payload.model_id,
+            });
+
             return response.data;
         } catch (error) {
             this.logger.error('Error calling Model Service', error);

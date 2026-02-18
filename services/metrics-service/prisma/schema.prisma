@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  eventType   String
+  service     String
+  userId      String?
+  sessionId   String?
+  metadata    Json?
+  timestamp   DateTime @default(now())
+  archived    Boolean  @default(false)
+  
+  @@index([eventType, timestamp])
+  @@index([service, timestamp])
+  @@index([userId, timestamp])
+  @@index([archived, timestamp])
+}
+
+model EventAggregate {
+  id              String   @id @default(uuid())
+  eventType       String
+  service         String
+  aggregationType String
+  periodStart     DateTime
+  periodEnd       DateTime
+  count           Int
+  metadata        Json?
+  
+  @@unique([eventType, service, aggregationType, periodStart])
+  @@index([service, aggregationType, periodStart])
+  @@index([eventType, aggregationType, periodStart])
+}
+
+model ServiceHealth {
+  id          String   @id @default(uuid())
+  service     String   @unique
+  status      String
+  lastCheck   DateTime @default(now())
+  metadata    Json?
+  
+  @@index([service, lastCheck])
+}
+
+model PerformanceMetric {
+  id          String   @id @default(uuid())
+  service     String
+  metricType  String
+  value       Float
+  timestamp   DateTime @default(now())
+  
+  @@index([service, metricType, timestamp])
+}

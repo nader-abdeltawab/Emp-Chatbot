@@ -12,6 +12,8 @@ import { ChatModule } from './messages/chat.module';
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
         uri: configService.get<string>('MONGO_URI') || 'mongodb://localhost:27017/chat_db',
+        serverSelectionTimeoutMS: 5000, // Fail after 5s if can't connect
+        connectTimeoutMS: 10000, // Fail after 10s if initial connection hangs
       }),
       inject: [ConfigService],
     }),

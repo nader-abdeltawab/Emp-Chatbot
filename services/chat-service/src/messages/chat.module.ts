@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ChatService } from './chat.service';
 import { ChatController } from './chat.controller';
 import { ChatGateway } from './chat.gateway';
+import { MetricsClient } from './metrics.client';
 import { ChatSession, ChatSessionSchema } from './schemas/chat.schema';
 
 @Module({
@@ -14,6 +15,6 @@ import { ChatSession, ChatSessionSchema } from './schemas/chat.schema';
     ConfigModule,
   ],
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway],
+  providers: [ChatService, ChatGateway, MetricsClient],
 })
 export class ChatModule { }
