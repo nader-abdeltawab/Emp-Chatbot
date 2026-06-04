@@ -50,21 +50,102 @@ export class ChatService {
         return savedChat;
     }
 
-    async getAIResponse(chatId: string, context: { role: string, content: string }[]) {
-        const modelServiceUrl = this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
+    /**
+     * Streams tokens from model-service /predict/stream via SSE.
+     * Calls `onToken` for each Arabic token received, then resolves
+     * with the full assembled response string.
+     */
+    async getAIResponseStream(
+        chatId: string,
+        context: { role: string; content: string }[],
+        onToken: (token: string) => void,
+    ): Promise<{ content: string; tokens_used: number }> {
+        const modelServiceUrl =
+            this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
+
+        const payload = {
+            model_id: 'qwen3b-ar',
+            context,
+            temperature: 0.7,
+            max_tokens: 256,
+        };
+
+        // Use native fetch so we can read the SSE stream incrementally
+        const response = await fetch(`${modelServiceUrl}/predict/stream`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok || !response.body) {
+            throw new Error(`Model service responded ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        const collected: string[] = [];
+        let tokens_used = 0;
+        let buffer = '';
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n\n');
+            buffer = lines.pop() ?? '';          // keep incomplete trailing chunk
+
+            for (const line of lines) {
+                const dataLine = line.replace(/^data: /, '').trim();
+                if (!dataLine) continue;
+
+                try {
+                    const chunk = JSON.parse(dataLine) as {
+                        token: string;
+                        done: boolean;
+                        tokens_used?: number;
+                        error?: string;
+                    };
+
+                    if (chunk.error) {
+                        this.logger.error('Stream error from model-service: ' + chunk.error);
+                        break;
+                    }
+
+                    if (chunk.done) {
+                        tokens_used = chunk.tokens_used ?? collected.join('').split(/\s+/).length;
+                    } else if (chunk.token) {
+                        collected.push(chunk.token);
+                        onToken(chunk.token);
+                    }
+                } catch {
+                    // ignore malformed lines
+                }
+            }
+        }
+
+        const content = collected.join('').trim() || 'أنا هنا لمساعدتك.';
+        return { content, tokens_used };
+    }
+
+    /**
+     * Fallback synchronous call (used by REST controller).
+     */
+    async getAIResponse(chatId: string, context: { role: string; content: string }[]) {
+        const modelServiceUrl =
+            this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
 
         try {
             const payload = {
-                model_id: 'gpt-3.5-turbo',
+                model_id: 'qwen3b-ar',
                 context,
                 temperature: 0.7,
-                max_tokens: 150
+                max_tokens: 256,
             };
 
             const response$ = this.httpService.post(`${modelServiceUrl}/predict`, payload);
             const response = await firstValueFrom(response$);
 
-            // Report AI metrics
             await this.metricsClient.reportEvent('ai_response_generated', 'system', chatId, {
                 tokensUsed: response.data.tokens_used,
                 confidence: response.data.confidence_score,
@@ -74,7 +155,8 @@ export class ChatService {
             return response.data;
         } catch (error) {
             this.logger.error('Error calling Model Service', error);
-            return { content: 'Sorry, I am having trouble connecting to my brain right now.' };
+            return { content: 'عذراً، أواجه صعوبة في الاتصال الآن. حاول مرة أخرى.' };
         }
     }
 }
+

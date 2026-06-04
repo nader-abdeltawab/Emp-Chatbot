@@ -19,7 +19,15 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "model-service"}
+    from app.services.llm_provider import llm_provider  # avoid circular at import time
+    return {
+        "status": "ok",
+        "service": "model-service",
+        "model": "qwen3b-ar",
+        "model_loaded": llm_provider.model is not None,
+        "model_path": settings.MODEL_PATH,
+        "device": llm_provider.device,
+    }
 
 if __name__ == "__main__":
     import uvicorn
