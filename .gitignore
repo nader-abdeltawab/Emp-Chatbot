@@ -68,20 +68,15 @@ __pycache__/
 *.egg
 
 ###############################################################################
-# KATALON STUDIO  (generated / binary artifacts)
+# KATALON STUDIO  (entire project — not part of deployable system)
 ###############################################################################
-Katalon_EmpChatbot/bin/
-Katalon_EmpChatbot/Reports/
-Katalon_EmpChatbot/.settings/
-Katalon_EmpChatbot/Checkpoints/
-Katalon_EmpChatbot/Libs/
-Katalon_EmpChatbot/.classpath
-Katalon_EmpChatbot/.project
+Katalon_EmpChatbot/
 
 ###############################################################################
-# LATEX BUILD ARTIFACTS
+# LATEX / PAPER FILES  (research papers — not part of deployable system)
 ###############################################################################
 latex/
+*.tex
 *.aux
 *.lof
 *.log
@@ -146,13 +141,14 @@ ehthumbs.db
 Desktop.ini
 
 ###############################################################################
-# MISC / TEMP
+# MISC / TEMP  (non-system directories)
 ###############################################################################
 .cache/
 tmp/
 temp/
 "New folder"/
 extra/
+evaluation/
 
 ###############################################################################
 # POSTMAN  (keep collection files, ignore environment files with secrets)
