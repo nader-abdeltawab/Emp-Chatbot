@@ -1,41 +1,161 @@
-# Dependencies
-node_modules/
-*/node_modules/
-
-# Environment
+###############################################################################
+# SECRETS & ENVIRONMENT
+###############################################################################
+# Never commit real env files — use .env.example instead
 .env
 .env.local
 .env.*.local
+# Per-service env files
+services/**/.env
+services/**/.env.*
+frontend/.env
+frontend/.env.*
+# Model-service env
+services/model-service/.env
+services/model-service/.env.*
 
-# Build outputs
+###############################################################################
+# LARGE MODEL / ML FILES  (weights can be 6–8 GB each)
+###############################################################################
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.pb
+*.onnx
+*.tflite
+*.pkl
+*.npy
+*.npz
+
+# Entire model weight directories inside empathetic_chatbot_merged
+empathetic_chatbot_merged/
+
+###############################################################################
+# NODE.JS
+###############################################################################
+node_modules/
+**/node_modules/
+package-lock.json        # optional: remove this line if you want to track lock files
+
+###############################################################################
+# BUILD OUTPUTS  (NestJS / Vite / TypeScript)
+###############################################################################
 dist/
 build/
-*/dist/
-*/build/
+**/dist/
+**/build/
+**/*.tsbuildinfo
+*.js.map
+*.d.ts.map
 
-# Logs
+###############################################################################
+# PYTHON VIRTUAL ENVIRONMENTS
+###############################################################################
+venv/
+.venv/
+**/venv/
+**/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+*.egg
+
+###############################################################################
+# KATALON STUDIO  (generated / binary artifacts)
+###############################################################################
+Katalon_EmpChatbot/bin/
+Katalon_EmpChatbot/Reports/
+Katalon_EmpChatbot/.settings/
+Katalon_EmpChatbot/Checkpoints/
+Katalon_EmpChatbot/Libs/
+Katalon_EmpChatbot/.classpath
+Katalon_EmpChatbot/.project
+
+###############################################################################
+# LATEX BUILD ARTIFACTS
+###############################################################################
+latex/
+*.aux
+*.lof
+*.log
+*.lot
+*.fls
+*.out
+*.toc
+*.fmt
+*.fot
+*.cb
+*.cb2
+*.lb
+*.bbl
+*.bcf
+*.blg
+*-blx.aux
+*-blx.bib
+*.run.xml
+*.fdb_latexmk
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.synctex.gz(busy)
+*.pdfsync
+*.pdf
+
+###############################################################################
+# LOGS & DEBUGGING
+###############################################################################
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+logs/
+*.log.*
 
-# IDE
+###############################################################################
+# TESTING ARTIFACTS
+###############################################################################
+coverage/
+.nyc_output/
+testing/
+
+###############################################################################
+# IDE & EDITOR
+###############################################################################
 .vscode/
 .idea/
 *.swp
 *.swo
+*.sublime-workspace
 
-# OS
+###############################################################################
+# OS GENERATED
+###############################################################################
 .DS_Store
+.DS_Store?
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-
-# Testing
-coverage/
-.nyc_output/
-
-# Misc
+###############################################################################
+# MISC / TEMP
+###############################################################################
 .cache/
+tmp/
+temp/
+"New folder"/
+extra/
+
+###############################################################################
+# POSTMAN  (keep collection files, ignore environment files with secrets)
+###############################################################################
+postman/*environment*.json
+postman/*globals*.json
