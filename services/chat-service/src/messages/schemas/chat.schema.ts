@@ -13,6 +13,12 @@ export class Message {
 
     @Prop({ default: Date.now })
     timestamp: Date;
+
+    @Prop({ type: Number, required: false })
+    confidence?: number;
+
+    @Prop({ type: String, required: false })
+    reaction?: string;
 }
 
 const MessageSchema = SchemaFactory.createForClass(Message);

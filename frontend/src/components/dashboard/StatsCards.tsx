@@ -8,6 +8,8 @@ interface Props {
   activeSessions: number;
   avgResponseMs: number | null;
   cacheHitRate: number | null;
+  avgConfidence: number | null;
+  avgMessageLength: number | null;
 }
 
 const StatCard: React.FC<{
@@ -24,12 +26,13 @@ const StatCard: React.FC<{
   </div>
 );
 
-const StatsCards: React.FC<Props> = ({ summary, totalTokens, activeSessions, avgResponseMs, cacheHitRate }) => {
+const StatsCards: React.FC<Props> = ({ summary, totalTokens, activeSessions, avgResponseMs, cacheHitRate, avgConfidence, avgMessageLength }) => {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard icon={<MessageCircle className="h-4 w-4" />} label="Total Messages" value={summary?.totalMessages ?? 0} />
       <StatCard icon={<Users className="h-4 w-4" />} label="Total Users" value={summary?.totalUsers ?? 0} />
       <StatCard icon={<Activity className="h-4 w-4" />} label="Active Sessions" value={activeSessions} />
+      <StatCard icon={<Hash className="h-4 w-4" />} label="Total Tokens" value={totalTokens} />
       <StatCard
         icon={<Timer className="h-4 w-4" />}
         label="Avg Response Time"
@@ -40,7 +43,16 @@ const StatsCards: React.FC<Props> = ({ summary, totalTokens, activeSessions, avg
         label="Cache Hit Rate"
         value={cacheHitRate != null ? `${cacheHitRate.toFixed(1)}%` : 'N/A'}
       />
-      <StatCard icon={<Hash className="h-4 w-4" />} label="Total Tokens" value={totalTokens} />
+      <StatCard
+        icon={<Activity className="h-4 w-4" />}
+        label="Model Confidence"
+        value={avgConfidence != null ? `${avgConfidence.toFixed(1)}%` : 'N/A'}
+      />
+      <StatCard
+        icon={<MessageCircle className="h-4 w-4" />}
+        label="Avg Message Length"
+        value={avgMessageLength != null ? `${avgMessageLength} chars` : 'N/A'}
+      />
     </div>
   );
 };

@@ -9,6 +9,8 @@ export type ServerToClientEvents = {
   error: (message: string) => void;
   bot_token: (payload: { roomId: string; token: string }) => void;
   bot_message_done: (message: ChatMessage) => void;
+  title_updated: (payload: { roomId: string; title: string }) => void;
+  crisis_alert: (payload: { roomId: string }) => void;
 };
 
 export type ClientToServerEvents = {

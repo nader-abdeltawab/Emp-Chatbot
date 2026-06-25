@@ -12,6 +12,9 @@ export function useSocket(sessionId: string | null) {
 
   useEffect(() => {
     const socket = getSocket();
+    
+    // Sync state immediately in case the socket is already connected
+    setIsConnected(socket.connected);
 
     const handleConnect = () => {
       setIsConnected(true);
@@ -52,6 +55,14 @@ export function useSocket(sessionId: string | null) {
 
     const handleBotTyping = () => setTyping(true);
 
+    const handleTitleUpdated = ({ roomId, title }: { roomId: string; title: string }) => {
+      useChatStore.getState().updateSessionTitle(roomId, title);
+    };
+
+    const handleCrisisAlert = () => {
+      useChatStore.getState().setCrisisAlertActive(true);
+    };
+
     // Socket.IO error event passes Error objects; custom server errors may be strings
     const handleError = (err: Error | string) => {
       const msg = err instanceof Error ? err.message : err;
@@ -66,6 +77,8 @@ export function useSocket(sessionId: string | null) {
     socket.on('bot_token', handleBotToken);
     socket.on('bot_message_done', handleBotMessageDone);
     socket.on('bot_typing', handleBotTyping);
+    socket.on('title_updated', handleTitleUpdated);
+    socket.on('crisis_alert', handleCrisisAlert);
     socket.on('error', handleError);
 
     if (!socket.connected) {
@@ -82,6 +95,8 @@ export function useSocket(sessionId: string | null) {
       socket.off('bot_token', handleBotToken);
       socket.off('bot_message_done', handleBotMessageDone);
       socket.off('bot_typing', handleBotTyping);
+      socket.off('title_updated', handleTitleUpdated);
+      socket.off('crisis_alert', handleCrisisAlert);
       socket.off('error', handleError);
     };
   }, [sessionId, addMessage, setTyping, appendToStreamingBot, replaceStreamingBot]);

@@ -6,6 +6,6 @@ export class CreateChatDto {
     userId: string;
 
     @IsString()
-    @IsOptional()
-    title?: string;
+    @IsNotEmpty()
+    title: string;
 }

@@ -1,0 +1,846 @@
+{
+	"id": "9c9eebe1-2168-4190-ad16-1f52f5101747",
+	"name": "Emp-Chatbot",
+	"timestamp": "2026-06-17T17:01:59.012Z",
+	"collection_id": "43360148-73e1f38c-43ef-4290-bc11-3bc3bc5cec8c",
+	"folder_id": "43360148-6419effa-57c3-4aa6-b1b6-d0c88a9503c7",
+	"environment_id": "0",
+	"totalPass": 29,
+	"delay": "300",
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-06-17T17:01:13.800Z",
+	"totalFail": 0,
+	"results": [
+		{
+			"id": "dc4ab095-409b-47ae-bca5-5fc149ce5659",
+			"name": "Create Chat Session",
+			"url": "http://localhost:3000/api/chat",
+			"time": 181,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				181
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "03435fc2-e113-4d7b-b650-ca8564dbdbac",
+			"name": "Send Message",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 31096,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Has AI reply": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Has AI reply": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				31096
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Has AI reply": true
+				}
+			]
+		},
+		{
+			"id": "0bbad0e8-8a2f-41af-9806-8388045c5200",
+			"name": "Get Chat History",
+			"url": "http://localhost:3000/api/chat/history?sessionId=6a32d2db299e4cdb4907d5f6",
+			"time": 122,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				122
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "c2e0113c-5f40-4cfa-89d5-1f03ff23c833",
+			"name": "Get All Chats for User",
+			"url": "http://localhost:3000/api/chat/user/a7Cim_2QT9a3g94ZjyLaV",
+			"time": 133,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"Array": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"Array": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				133
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"Array": true
+				}
+			]
+		},
+		{
+			"id": "25b26463-84dd-48bf-806b-a7b11cba69b3",
+			"name": "Get Single Chat",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6",
+			"time": 125,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				125
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "7eec845e-d1f3-403a-9f8e-485d865007dc",
+			"name": "Rename Chat",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6/title",
+			"time": 146,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				146
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "0fb9c0ea-9131-48b5-826c-2c4b60d1e0e7",
+			"name": "Update Message Reaction",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6/message/0/reaction",
+			"time": 223,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				223
+			],
+			"allTests": [
+				{
+					"200 OK": true
+				}
+			]
+		},
+		{
+			"id": "b05df8ba-55ff-4726-9d3d-c07e90630b2d",
+			"name": "Create Chat — No Token",
+			"url": "http://localhost:3000/api/chat",
+			"time": 6,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"401 Unauthorized": true
+			},
+			"testPassFailCounts": {
+				"401 Unauthorized": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				6
+			],
+			"allTests": [
+				{
+					"401 Unauthorized": true
+				}
+			]
+		},
+		{
+			"id": "146f2be8-18fb-4d95-82bf-5a701b365dae",
+			"name": "Send Message — No Token",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 5,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"401 Unauthorized": true
+			},
+			"testPassFailCounts": {
+				"401 Unauthorized": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"401 Unauthorized": true
+				}
+			]
+		},
+		{
+			"id": "31d071aa-e12a-4deb-8ba2-c98bd634f51c",
+			"name": "Get History — No Token",
+			"url": "http://localhost:3000/api/chat/history?sessionId=6a32d2db299e4cdb4907d5f6",
+			"time": 5,
+			"responseCode": {
+				"code": 401,
+				"name": "Unauthorized"
+			},
+			"tests": {
+				"401 Unauthorized": true
+			},
+			"testPassFailCounts": {
+				"401 Unauthorized": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				5
+			],
+			"allTests": [
+				{
+					"401 Unauthorized": true
+				}
+			]
+		},
+		{
+			"id": "b61b8839-9dd5-4599-a10c-042997708b9d",
+			"name": "Create Chat — Missing userId",
+			"url": "http://localhost:3000/api/chat",
+			"time": 69,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 or 422": true
+			},
+			"testPassFailCounts": {
+				"400 or 422": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				69
+			],
+			"allTests": [
+				{
+					"400 or 422": true
+				}
+			]
+		},
+		{
+			"id": "88e6f317-3781-4618-94d9-3d91c2880b87",
+			"name": "Create Chat — Missing title",
+			"url": "http://localhost:3000/api/chat",
+			"time": 70,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				70
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "206fe64a-bfba-43e9-905d-96febcd5710a",
+			"name": "Create Chat — Empty Body",
+			"url": "http://localhost:3000/api/chat",
+			"time": 68,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				68
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "9de550bb-fa69-4df8-8ddb-5a9e007ca6fa",
+			"name": "Send Message — Missing sessionId",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 65,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 or 500": true
+			},
+			"testPassFailCounts": {
+				"400 or 500": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				65
+			],
+			"allTests": [
+				{
+					"400 or 500": true
+				}
+			]
+		},
+		{
+			"id": "e0c4e5f6-5ca2-4ff3-8222-97686aec7160",
+			"name": "Send Message — Missing message",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 82,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				82
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "d1d6b44b-19c6-4622-bd35-e84f26f21975",
+			"name": "Send Message — Missing userId",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 70,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				70
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "15711b71-2f34-4883-bd08-0d436876ab17",
+			"name": "Send Message — Empty Body",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 70,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				70
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "17e4dde8-120d-4901-9048-7a2a5dd78f10",
+			"name": "Send Message — Invalid sessionId",
+			"url": "http://localhost:3000/api/chat/message",
+			"time": 124,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"404 or 500": true
+			},
+			"testPassFailCounts": {
+				"404 or 500": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				124
+			],
+			"allTests": [
+				{
+					"404 or 500": true
+				}
+			]
+		},
+		{
+			"id": "6723a5ce-081c-4c4e-a8ab-14fca622ee72",
+			"name": "Get Chat History — Missing sessionId",
+			"url": "http://localhost:3000/api/chat/history",
+			"time": 64,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 or 404": true
+			},
+			"testPassFailCounts": {
+				"400 or 404": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				64
+			],
+			"allTests": [
+				{
+					"400 or 404": true
+				}
+			]
+		},
+		{
+			"id": "89c3bb0a-89cd-49f6-8e22-567e1e4133d6",
+			"name": "Get Chat History — Invalid sessionId",
+			"url": "http://localhost:3000/api/chat/history?sessionId=not-a-real-id",
+			"time": 65,
+			"responseCode": {
+				"code": 500,
+				"name": "Internal Server Error"
+			},
+			"tests": {
+				"404 or 500": true
+			},
+			"testPassFailCounts": {
+				"404 or 500": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				65
+			],
+			"allTests": [
+				{
+					"404 or 500": true
+				}
+			]
+		},
+		{
+			"id": "bf3a6764-0101-45ed-a0f9-127e7279eb5b",
+			"name": "Get Single Chat — Invalid chatId",
+			"url": "http://localhost:3000/api/chat/000000000000000000000000",
+			"time": 128,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"404 Not Found": true
+			},
+			"testPassFailCounts": {
+				"404 Not Found": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				128
+			],
+			"allTests": [
+				{
+					"404 Not Found": true
+				}
+			]
+		},
+		{
+			"id": "e78d3b83-fb28-4546-9cab-0bd499452e85",
+			"name": "Delete Chat — Invalid chatId",
+			"url": "http://localhost:3000/api/chat/000000000000000000000000",
+			"time": 119,
+			"responseCode": {
+				"code": 404,
+				"name": "Not Found"
+			},
+			"tests": {
+				"404 Not Found": true
+			},
+			"testPassFailCounts": {
+				"404 Not Found": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				119
+			],
+			"allTests": [
+				{
+					"404 Not Found": true
+				}
+			]
+		},
+		{
+			"id": "66fa9137-d914-4b9b-8020-e8258e0666ed",
+			"name": "Rename Chat — Missing title",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6/title",
+			"time": 68,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				68
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "146ce045-10d8-41ee-8a57-324f9c300c9c",
+			"name": "Update Reaction — Invalid message index",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6/message/9999/reaction",
+			"time": 121,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"404 or 400": true
+			},
+			"testPassFailCounts": {
+				"404 or 400": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				121
+			],
+			"allTests": [
+				{
+					"404 or 400": true
+				}
+			]
+		},
+		{
+			"id": "2a48d3b3-c304-4a69-9d06-b38366e530ab",
+			"name": "Update Reaction — Missing reaction field",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6/message/0/reaction",
+			"time": 81,
+			"responseCode": {
+				"code": 400,
+				"name": "Bad Request"
+			},
+			"tests": {
+				"400 Bad Request": true
+			},
+			"testPassFailCounts": {
+				"400 Bad Request": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				81
+			],
+			"allTests": [
+				{
+					"400 Bad Request": true
+				}
+			]
+		},
+		{
+			"id": "f35f16a4-e3bf-46f3-8b2b-b9d2444222d0",
+			"name": "Delete Chat",
+			"url": "http://localhost:3000/api/chat/6a32d2db299e4cdb4907d5f6",
+			"time": 126,
+			"responseCode": {
+				"code": 200,
+				"name": "OK"
+			},
+			"tests": {
+				"200 OK": true,
+				"success=true": true
+			},
+			"testPassFailCounts": {
+				"200 OK": {
+					"pass": 1,
+					"fail": 0
+				},
+				"success=true": {
+					"pass": 1,
+					"fail": 0
+				}
+			},
+			"times": [
+				126
+			],
+			"allTests": [
+				{
+					"200 OK": true,
+					"success=true": true
+				}
+			]
+		}
+	],
+	"count": 1,
+	"totalTime": 33432,
+	"collection": {
+		"requests": [
+			{
+				"id": "dc4ab095-409b-47ae-bca5-5fc149ce5659",
+				"method": "POST"
+			},
+			{
+				"id": "03435fc2-e113-4d7b-b650-ca8564dbdbac",
+				"method": "POST"
+			},
+			{
+				"id": "0bbad0e8-8a2f-41af-9806-8388045c5200",
+				"method": "GET"
+			},
+			{
+				"id": "c2e0113c-5f40-4cfa-89d5-1f03ff23c833",
+				"method": "GET"
+			},
+			{
+				"id": "25b26463-84dd-48bf-806b-a7b11cba69b3",
+				"method": "GET"
+			},
+			{
+				"id": "7eec845e-d1f3-403a-9f8e-485d865007dc",
+				"method": "PATCH"
+			},
+			{
+				"id": "0fb9c0ea-9131-48b5-826c-2c4b60d1e0e7",
+				"method": "PATCH"
+			},
+			{
+				"id": "b05df8ba-55ff-4726-9d3d-c07e90630b2d",
+				"method": "POST"
+			},
+			{
+				"id": "146f2be8-18fb-4d95-82bf-5a701b365dae",
+				"method": "POST"
+			},
+			{
+				"id": "31d071aa-e12a-4deb-8ba2-c98bd634f51c",
+				"method": "GET"
+			},
+			{
+				"id": "b61b8839-9dd5-4599-a10c-042997708b9d",
+				"method": "POST"
+			},
+			{
+				"id": "88e6f317-3781-4618-94d9-3d91c2880b87",
+				"method": "POST"
+			},
+			{
+				"id": "206fe64a-bfba-43e9-905d-96febcd5710a",
+				"method": "POST"
+			},
+			{
+				"id": "9de550bb-fa69-4df8-8ddb-5a9e007ca6fa",
+				"method": "POST"
+			},
+			{
+				"id": "e0c4e5f6-5ca2-4ff3-8222-97686aec7160",
+				"method": "POST"
+			},
+			{
+				"id": "d1d6b44b-19c6-4622-bd35-e84f26f21975",
+				"method": "POST"
+			},
+			{
+				"id": "15711b71-2f34-4883-bd08-0d436876ab17",
+				"method": "POST"
+			},
+			{
+				"id": "17e4dde8-120d-4901-9048-7a2a5dd78f10",
+				"method": "POST"
+			},
+			{
+				"id": "6723a5ce-081c-4c4e-a8ab-14fca622ee72",
+				"method": "GET"
+			},
+			{
+				"id": "89c3bb0a-89cd-49f6-8e22-567e1e4133d6",
+				"method": "GET"
+			},
+			{
+				"id": "bf3a6764-0101-45ed-a0f9-127e7279eb5b",
+				"method": "GET"
+			},
+			{
+				"id": "e78d3b83-fb28-4546-9cab-0bd499452e85",
+				"method": "DELETE"
+			},
+			{
+				"id": "66fa9137-d914-4b9b-8020-e8258e0666ed",
+				"method": "PATCH"
+			},
+			{
+				"id": "146ce045-10d8-41ee-8a57-324f9c300c9c",
+				"method": "PATCH"
+			},
+			{
+				"id": "2a48d3b3-c304-4a69-9d06-b38366e530ab",
+				"method": "PATCH"
+			},
+			{
+				"id": "f35f16a4-e3bf-46f3-8b2b-b9d2444222d0",
+				"method": "DELETE"
+			}
+		]
+	}
+}

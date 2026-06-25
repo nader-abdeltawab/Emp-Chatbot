@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { ChatMessage, ChatSession } from '../types';
+import type { ChatMessage, ChatSession, FeedbackReaction } from '../types';
 
 interface ChatState {
   sessions: ChatSession[];
@@ -16,6 +16,15 @@ interface ChatState {
   appendToStreamingBot: (token: string) => void;
   /** Replace the streaming placeholder with the final persisted message. */
   replaceStreamingBot: (message: ChatMessage) => void;
+  /** Update the title of a session. */
+  updateSessionTitle: (id: string, title: string) => void;
+  /** Remove a session by id. */
+  removeSession: (id: string) => void;
+  /** Set a thumbs up/down reaction on a message by index. */
+  setMessageReaction: (msgIdx: number, reaction: FeedbackReaction) => void;
+  /** Crisis alert status */
+  crisisAlertActive: boolean;
+  setCrisisAlertActive: (value: boolean) => void;
 }
 
 export const useChatStore = create<ChatState>((set, get) => ({
@@ -23,8 +32,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
   currentSessionId: null,
   messages: [],
   isTyping: false,
+  crisisAlertActive: false,
   setSessions: (sessions) => set({ sessions }),
-  setCurrentSession: (id) => set({ currentSessionId: id }),
+  setCurrentSession: (id) => set({ currentSessionId: id, crisisAlertActive: false }),
   setMessages: (messages) => set({ messages }),
   addMessage: (message) => set({ messages: [...get().messages, message] }),
   setTyping: (value) => set({ isTyping: value }),
@@ -33,18 +43,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
       sessions: [session, ...get().sessions],
       currentSessionId: session._id,
       messages: session.messages ?? [],
+      crisisAlertActive: false,
     }),
 
   appendToStreamingBot: (token) => {
     const msgs = get().messages;
     const last = msgs[msgs.length - 1];
-    // If the last message is already a streaming bot bubble, append to it
-    if (last && last.sender === 'bot' && (last as any).isStreaming) {
+    if (last && last.sender === 'bot' && last.isStreaming) {
       const updated = [...msgs];
       updated[updated.length - 1] = { ...last, content: last.content + token };
       set({ messages: updated, isTyping: false });
     } else {
-      // Create a new streaming placeholder bubble
       set({
         messages: [
           ...msgs,
@@ -53,7 +62,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
             content: token,
             timestamp: new Date().toISOString(),
             isStreaming: true,
-          } as ChatMessage & { isStreaming: boolean },
+          } as ChatMessage,
         ],
         isTyping: false,
       });
@@ -62,18 +71,37 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   replaceStreamingBot: (message) => {
     const msgs = get().messages;
-    // Find the streaming placeholder and swap it for the finalised message
     const idx = [...msgs].reverse().findIndex(
-      (m) => m.sender === 'bot' && (m as any).isStreaming,
+      (m) => m.sender === 'bot' && m.isStreaming,
     );
     if (idx !== -1) {
       const realIdx = msgs.length - 1 - idx;
       const updated = [...msgs];
-      updated[realIdx] = { ...message, isStreaming: false } as ChatMessage & { isStreaming: boolean };
+      updated[realIdx] = { ...message, isStreaming: false };
       set({ messages: updated });
     } else {
-      // Fallback: just append
       set({ messages: [...msgs, message] });
     }
   },
+
+  updateSessionTitle: (id, title) => {
+    const sessions = get().sessions;
+    const updated = sessions.map((s) => (s._id === id ? { ...s, title } : s));
+    set({ sessions: updated });
+  },
+
+  removeSession: (id) => {
+    const { sessions, currentSessionId } = get();
+    const updated = sessions.filter((s) => s._id !== id);
+    const next = currentSessionId === id ? (updated[0]?._id ?? null) : currentSessionId;
+    set({ sessions: updated, currentSessionId: next, messages: currentSessionId === id ? [] : get().messages });
+  },
+
+  setMessageReaction: (msgIdx, reaction) => {
+    const msgs = [...get().messages];
+    if (msgs[msgIdx]) msgs[msgIdx] = { ...msgs[msgIdx], reaction };
+    set({ messages: msgs });
+  },
+
+  setCrisisAlertActive: (value) => set({ crisisAlertActive: value }),
 }));

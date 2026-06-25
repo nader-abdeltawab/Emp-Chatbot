@@ -21,6 +21,11 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      // Don't trigger session expired logic on login failures
+      if (error.config?.url?.includes('/auth/login')) {
+        return Promise.reject(error);
+      }
+      
       const { clearAuth } = useAuthStore.getState();
       clearAuth();
       toast.error('Session expired, please log in again.');

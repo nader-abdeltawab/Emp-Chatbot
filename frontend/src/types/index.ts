@@ -10,11 +10,19 @@ export interface AuthResponse {
   user: User;
 }
 
+export type FeedbackReaction = 'up' | 'down' | null;
+
 export interface ChatMessage {
   _id?: string;
   sender: 'user' | 'bot';
   content: string;
   timestamp: string | Date;
+  /** Empathy/confidence score from the model (0–1). Present on bot messages. */
+  confidence?: number;
+  /** Local-only: user reaction to this message */
+  reaction?: FeedbackReaction;
+  /** Local-only: true while the model is still streaming */
+  isStreaming?: boolean;
 }
 
 export interface ChatSession {

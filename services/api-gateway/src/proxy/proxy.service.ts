@@ -52,6 +52,6 @@ export class ProxyService {
         );
 
         const response = await firstValueFrom(response$);
-        return response.data;
+        return { status: response.status, data: response.data };
     }
 }

@@ -70,7 +70,7 @@ const AuthPage: React.FC = () => {
       toast.success('Welcome back!');
       window.location.href = '/chat';
     } catch (error: any) {
-      toast.error(error?.response?.data?.message ?? 'Login failed');
+      toast.error('Email or password are incorrect');
     } finally {
       setLoading(false);
     }
@@ -127,18 +127,16 @@ const AuthPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setTab('login')}
-            className={`flex-1 rounded-lg py-1.5 font-medium transition ${
-              tab === 'login' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-300 hover:bg-surface'
-            }`}
+            className={`flex-1 rounded-lg py-1.5 font-medium transition ${tab === 'login' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-300 hover:bg-surface'
+              }`}
           >
             Login
           </button>
           <button
             type="button"
             onClick={() => setTab('signup')}
-            className={`flex-1 rounded-lg py-1.5 font-medium transition ${
-              tab === 'signup' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-300 hover:bg-surface'
-            }`}
+            className={`flex-1 rounded-lg py-1.5 font-medium transition ${tab === 'signup' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-300 hover:bg-surface'
+              }`}
           >
             Signup
           </button>
@@ -190,11 +188,10 @@ const AuthPage: React.FC = () => {
             <button
               type="submit"
               disabled={!isLoginValid}
-              className={`mt-2 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-medium shadow-card transition focus:outline-none focus:ring-2 focus:ring-primary ${
-                isLoginValid
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                  : 'cursor-not-allowed bg-surfaceMuted text-slate-500 opacity-60'
-              }`}
+              className={`mt-2 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-medium shadow-card transition focus:outline-none focus:ring-2 focus:ring-primary ${isLoginValid
+                ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                : 'cursor-not-allowed bg-surfaceMuted text-slate-500 opacity-60'
+                }`}
             >
               {loading ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
@@ -280,11 +277,10 @@ const AuthPage: React.FC = () => {
             <button
               type="submit"
               disabled={!isSignupValid}
-              className={`mt-2 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-medium shadow-card transition focus:outline-none focus:ring-2 focus:ring-primary ${
-                isSignupValid
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                  : 'cursor-not-allowed bg-surfaceMuted text-slate-500 opacity-60'
-              }`}
+              className={`mt-2 inline-flex w-full items-center justify-center rounded-xl px-4 py-2 text-sm font-medium shadow-card transition focus:outline-none focus:ring-2 focus:ring-primary ${isSignupValid
+                ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                : 'cursor-not-allowed bg-surfaceMuted text-slate-500 opacity-60'
+                }`}
             >
               {loading ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />

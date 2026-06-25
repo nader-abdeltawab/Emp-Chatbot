@@ -11,7 +11,7 @@ export class ProxyController {
     @All(['chat', 'chat/*', 'metrics', 'metrics/*'])
     async handleRequest(@Req() req: Request, @Res() res: Response) {
         try {
-            const responseData = await this.proxyService.proxyRequest(
+            const { status, data } = await this.proxyService.proxyRequest(
                 req.method,
                 req.originalUrl, // This should capture /123 if controller is api/chats... wait.
                 // If controller is 'api/chats', req.url might be just '/123'. 
@@ -20,7 +20,7 @@ export class ProxyController {
                 req.body,
                 req.headers
             );
-            res.status(200).json(responseData);
+            res.status(status).json(data);
         } catch (error: any) {
             if (error instanceof HttpException) {
                 res.status(error.getStatus()).json(error.getResponse());

@@ -1,18 +1,23 @@
-import { Controller, Post, Get, Body, Param, Query, Req } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Patch, Body, Param, Query, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { CreateChatDto } from './dto/create-chat.dto';
+import { SendMessageDto } from './dto/send-message.dto';
+import { RenameChatDto } from './dto/rename-chat.dto';
+import { UpdateReactionDto } from './dto/update-reaction.dto';
 
 @Controller('api/chat')
 export class ChatController {
     constructor(private readonly chatService: ChatService) { }
 
     @Post()
+    @HttpCode(HttpStatus.OK)
     createChat(@Body() createChatDto: CreateChatDto) {
         return this.chatService.createChat(createChatDto.userId, createChatDto.title);
     }
 
     @Post('message')
-    async sendMessage(@Body() body: { userId: string, sessionId: string, message: string }) {
+    @HttpCode(HttpStatus.OK)
+    async sendMessage(@Body() body: SendMessageDto) {
         // 1. Add user message
         const chat = await this.chatService.addMessage(body.sessionId, 'user', body.message);
 
@@ -54,6 +59,9 @@ export class ChatController {
 
     @Get('history')
     async getHistory(@Query('sessionId') sessionId: string) {
+        if (!sessionId) {
+            throw new BadRequestException('sessionId query parameter is required');
+        }
         return this.chatService.getChat(sessionId);
     }
 
@@ -67,4 +75,28 @@ export class ChatController {
         return this.chatService.getChat(chatId);
     }
 
+    @Delete(':chatId')
+    async deleteChat(@Param('chatId') chatId: string) {
+        await this.chatService.deleteChat(chatId);
+        return { success: true };
+    }
+
+    @Patch(':chatId/title')
+    async renameChat(
+        @Param('chatId') chatId: string,
+        @Body() body: RenameChatDto,
+    ) {
+        return this.chatService.renameChat(chatId, body.title);
+    }
+
+    @Patch(':chatId/message/:messageIndex/reaction')
+    async updateReaction(
+        @Param('chatId') chatId: string,
+        @Param('messageIndex') messageIndex: string,
+        @Body() body: UpdateReactionDto,
+    ) {
+        return this.chatService.updateMessageReactionByIndex(chatId, parseInt(messageIndex, 10), body.reaction);
+    }
+
 }
+

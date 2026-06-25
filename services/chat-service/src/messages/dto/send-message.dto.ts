@@ -3,13 +3,13 @@ import { IsNotEmpty, IsString } from 'class-validator';
 export class SendMessageDto {
     @IsString()
     @IsNotEmpty()
-    roomId: string;
+    userId: string;
 
     @IsString()
     @IsNotEmpty()
-    content: string;
+    sessionId: string;
 
     @IsString()
     @IsNotEmpty()
-    sender: string;
+    message: string;
 }

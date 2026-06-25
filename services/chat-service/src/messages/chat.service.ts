@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { HttpService } from '@nestjs/axios';
@@ -35,20 +35,93 @@ export class ChatService {
     }
 
     async getChat(chatId: string): Promise<ChatSession | null> {
-        return this.chatModel.findById(chatId).exec();
+        const chat = await this.chatModel.findById(chatId).exec();
+        if (!chat) throw new NotFoundException('Chat not found');
+        return chat;
     }
 
-    async addMessage(chatId: string, sender: string, content: string): Promise<ChatSession> {
-        const chat = await this.chatModel.findById(chatId);
-        if (!chat) throw new Error('Chat not found');
+    async deleteChat(chatId: string): Promise<void> {
+        const result = await this.chatModel.findByIdAndDelete(chatId).exec();
+        if (!result) throw new NotFoundException('Chat not found');
+    }
 
-        chat.messages.push({ sender, content, timestamp: new Date() });
+    async renameChat(chatId: string, title: string): Promise<ChatSession> {
+        const chat = await this.chatModel.findByIdAndUpdate(
+            chatId,
+            { title },
+            { new: true },
+        ).exec();
+        if (!chat) throw new NotFoundException('Chat not found');
+        return chat;
+    }
+
+    async addMessage(chatId: string, sender: string, content: string, confidence?: number, reaction?: string): Promise<ChatSession> {
+        const chat = await this.chatModel.findById(chatId);
+        if (!chat) throw new NotFoundException('Chat not found');
+
+        chat.messages.push({ sender, content, timestamp: new Date(), confidence, reaction });
+
+        // Auto-generate title based on the first user message
+        if (sender === 'user' && (!chat.title || chat.title === 'New conversation')) {
+            chat.title = content.length > 30 ? content.substring(0, 30) + '...' : content;
+        }
+
         const savedChat = await chat.save();
 
         await this.metricsClient.reportEvent('message_sent', chat.userId, chatId, { sender, length: content.length });
 
+        // Safety & Escalations: Trigger metrics based on keywords
+        if (sender === 'user') {
+            const lowerContent = content.toLowerCase();
+            const crisisKeywords = ['انتحار', 'موت', 'اقتل', 'اموت'];
+            const riskKeywords = ['اكره', 'غاضب', 'مستاء', 'حزين جدا'];
+
+            // Core emotion tagging
+            let emotion = 'Neutral';
+            if (crisisKeywords.some(kw => lowerContent.includes(kw))) {
+                emotion = 'Crisis';
+            } else if (['اكره', 'غاضب', 'مستاء', 'زعلان', 'ضيق', 'طفح'].some(kw => lowerContent.includes(kw))) {
+                emotion = 'Anger';
+            } else if (['حزين', 'ابكي', 'وحيد', 'الم', 'حزن', 'حزين جدا'].some(kw => lowerContent.includes(kw))) {
+                emotion = 'Sadness';
+            } else if (['خايف', 'قلق', 'متوتر', 'خوف'].some(kw => lowerContent.includes(kw))) {
+                emotion = 'Fear';
+            } else if (['سعيد', 'فرحان', 'شكرا', 'ممتاز', 'جميل', 'الحمد لله', 'بخير'].some(kw => lowerContent.includes(kw))) {
+                emotion = 'Joy';
+            }
+            await this.metricsClient.reportEvent('emotion_detected', chat.userId, chatId, { emotion });
+
+            if (crisisKeywords.some(kw => lowerContent.includes(kw))) {
+                await this.metricsClient.reportEvent('crisis_detected', chat.userId, chatId, { severity: 'high', keywordMatched: true });
+                await this.metricsClient.reportEvent('escalation_triggered', chat.userId, chatId, { action: 'human_handoff_requested' });
+            } else if (riskKeywords.some(kw => lowerContent.includes(kw))) {
+                await this.metricsClient.reportEvent('high_risk_message', chat.userId, chatId, { severity: 'medium', keywordMatched: true });
+            }
+        }
+
         return savedChat;
     }
+
+    async updateMessageReactionByIndex(chatId: string, messageIndex: number, reaction: string): Promise<ChatSession> {
+        const chat = await this.chatModel.findById(chatId);
+        if (!chat) throw new NotFoundException('Chat not found');
+
+        if (isNaN(messageIndex) || !chat.messages[messageIndex]) {
+            throw new BadRequestException('Message index out of range');
+        }
+
+        chat.messages[messageIndex].reaction = reaction;
+        const savedChat = await chat.save();
+        // Report feedback metrics event
+        await this.metricsClient.reportEvent('feedback_submitted', chat.userId, chatId, {
+            messageIndex,
+            reaction,
+            contentLength: chat.messages[messageIndex].content.length,
+            confidence: chat.messages[messageIndex].confidence
+        });
+        return savedChat;
+    }
+
 
     /**
      * Streams tokens from model-service /predict/stream via SSE.

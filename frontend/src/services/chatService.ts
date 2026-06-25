@@ -32,3 +32,17 @@ export async function sendChatMessageREST(input: {
   return res.data;
 }
 
+export async function deleteChatSession(sessionId: string): Promise<void> {
+  await apiClient.delete(`/chat/${encodeURIComponent(sessionId)}`);
+}
+
+export async function renameChatSession(sessionId: string, title: string): Promise<ChatSession> {
+  const res = await apiClient.patch<ChatSession>(`/chat/${encodeURIComponent(sessionId)}/title`, { title });
+  return res.data;
+}
+
+export async function updateMessageReaction(sessionId: string, messageIndex: number, reaction: string | null): Promise<void> {
+  await apiClient.patch(`/chat/${encodeURIComponent(sessionId)}/message/${messageIndex}/reaction`, { reaction });
+}
+
+

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, MessageCircle, LogOut } from 'lucide-react';
+import { LayoutDashboard, MessageCircle, LogOut, User, Globe } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 
 interface NavbarProps {
@@ -10,15 +10,22 @@ interface NavbarProps {
 const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const location = useLocation();
   const { user, clearAuth } = useAuthStore();
+  const [isRtl, setIsRtl] = React.useState(document.documentElement.dir === 'rtl');
 
   const handleLogout = () => {
     clearAuth();
     window.location.href = '/login';
   };
 
+  const toggleDir = () => {
+    const next = !isRtl;
+    setIsRtl(next);
+    document.documentElement.dir = next ? 'rtl' : 'ltr';
+  };
+
   return (
-    <header className="border-b border-border bg-surface/80 backdrop-blur">
-      <div className="mx-auto flex max-w-screen-2xl items-center justify-between px-4 py-3">
+    <header className="border-b border-border bg-surface/80 backdrop-blur z-40 relative">
+      <div className="flex w-full items-center justify-between px-4 py-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -41,6 +48,16 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
         </div>
 
         <nav className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggleDir}
+            title={isRtl ? 'Switch to LTR' : 'Switch to RTL'}
+            className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm text-slate-300 hover:bg-surfaceMuted transition"
+          >
+            <Globe className="h-4 w-4" />
+            <span className="hidden sm:inline">{isRtl ? 'LTR' : 'RTL'}</span>
+          </button>
+
           <Link
             to="/chat"
             className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm transition ${
@@ -63,6 +80,17 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
             <LayoutDashboard className="h-4 w-4" />
             Dashboard
           </Link>
+          <Link
+            to="/profile"
+            className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm transition ${
+              location.pathname.startsWith('/profile')
+                ? 'bg-primary/10 text-primary'
+                : 'text-slate-300 hover:bg-surfaceMuted'
+            }`}
+          >
+            <User className="h-4 w-4" />
+            Profile
+          </Link>
 
           <div className="flex items-center gap-3 rounded-xl bg-surfaceMuted px-3 py-2 text-xs">
             <div className="hidden flex-col text-right sm:flex">
@@ -83,6 +111,7 @@ const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
     </header>
   );
 };
+
 
 export default Navbar;
 
