@@ -149,6 +149,7 @@ temp/
 "New folder"/
 extra/
 evaluation/
+shared/
 
 ###############################################################################
 # POSTMAN  (keep collection files, ignore environment files with secrets)
