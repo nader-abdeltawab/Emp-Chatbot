@@ -152,7 +152,6 @@ evaluation/
 shared/
 
 ###############################################################################
-# POSTMAN  (keep collection files, ignore environment files with secrets)
+# POSTMAN & TEST ARTIFACTS  (not part of deployable system)
 ###############################################################################
-postman/*environment*.json
-postman/*globals*.json
+postman/
