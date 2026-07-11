@@ -88,8 +88,10 @@ class LLMProvider:
             "cuda" if torch.cuda.is_available() and settings.DEVICE == "auto"
             else "cpu"
         )
-        if settings.USE_LOCAL_MODEL:
-            self._load_local_model()
+        # Do NOT load here — loading is deferred to the FastAPI lifespan
+        # startup event in main.py, which runs after uvicorn is fully ready.
+        # Calling _load_local_model() at import time causes an httpx client
+        # conflict when huggingface_hub tries to download the model config.
 
     # ------------------------------------------------------------------
     # Model loading
@@ -104,7 +106,12 @@ class LLMProvider:
         print(f"CUDA      : {torch.cuda.is_available()}")
         print(f"Device    : {self.device}")
 
-        if not os.path.exists(settings.MODEL_PATH):
+        # Allow HuggingFace model IDs (e.g. "org/model") to bypass local path check.
+        # A HF model ID never starts with a path separator or a Windows drive letter.
+        is_local_path = os.path.sep in settings.MODEL_PATH or (
+            len(settings.MODEL_PATH) > 1 and settings.MODEL_PATH[1] == ":"
+        )
+        if is_local_path and not os.path.exists(settings.MODEL_PATH):
             logger.error("Model directory not found: %s", settings.MODEL_PATH)
             return
 
