@@ -12,7 +12,12 @@ import { RetentionModule } from './retention/retention.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'production'
+        ? ['.env.production', '.env']
+        : ['.env.development', '.env'],
+    }),
     ScheduleModule.forRoot(),
     PrismaModule,
     MetricsModule,

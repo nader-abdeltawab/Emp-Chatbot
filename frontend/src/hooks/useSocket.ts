@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { getSocket } from '../services/socketService';
 import { useChatStore } from '../store/chatStore';
 import type { ChatMessage } from '../types';
@@ -7,8 +7,16 @@ import toast from 'react-hot-toast';
 export function useSocket(sessionId: string | null) {
   const [isConnected, setIsConnected] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
-  const { addMessage, setTyping, appendToStreamingBot, replaceStreamingBot } =
+  const { addMessage, setTyping, appendToStreamingBot, replaceStreamingBot, setWakingUp } =
     useChatStore();
+  const wakeUpTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearWakeUpTimer = () => {
+    if (wakeUpTimerRef.current) {
+      clearTimeout(wakeUpTimerRef.current);
+      wakeUpTimerRef.current = null;
+    }
+  };
 
   useEffect(() => {
     const socket = getSocket();
@@ -31,6 +39,9 @@ export function useSocket(sessionId: string | null) {
 
     // User messages and legacy bot messages (non-streaming path)
     const handleReceiveMessage = (message: ChatMessage) => {
+      if (message.sender === 'bot') {
+        clearWakeUpTimer();
+      }
       addMessage({
         ...message,
         // Cast to unknown first — socket data may arrive without a timestamp
@@ -41,11 +52,13 @@ export function useSocket(sessionId: string | null) {
 
     // Each Arabic token as it arrives from the model
     const handleBotToken = ({ token }: { roomId: string; token: string }) => {
+      clearWakeUpTimer();
       appendToStreamingBot(token);
     };
 
     // Final persisted message — replaces the streaming placeholder
     const handleBotMessageDone = (message: ChatMessage) => {
+      clearWakeUpTimer();
       replaceStreamingBot({
         ...message,
         timestamp: (message.timestamp as string | Date | undefined) ?? new Date().toISOString(),
@@ -65,6 +78,8 @@ export function useSocket(sessionId: string | null) {
 
     // Socket.IO error event passes Error objects; custom server errors may be strings
     const handleError = (err: Error | string) => {
+      clearWakeUpTimer();
+      setWakingUp(false);
       const msg = err instanceof Error ? err.message : err;
       toast.error(msg || 'Chat error');
       setTyping(false);
@@ -98,17 +113,30 @@ export function useSocket(sessionId: string | null) {
       socket.off('title_updated', handleTitleUpdated);
       socket.off('crisis_alert', handleCrisisAlert);
       socket.off('error', handleError);
+      clearWakeUpTimer();
     };
-  }, [sessionId, addMessage, setTyping, appendToStreamingBot, replaceStreamingBot]);
+  }, [sessionId, addMessage, setTyping, appendToStreamingBot, replaceStreamingBot, setWakingUp]);
 
-  const sendMessage = (content: string, sender: 'user' | 'bot' = 'user') => {
-    if (!sessionId) return;
+  const sendMessage = (content: string, sender: 'user' | 'bot' = 'user', roomIdOverride?: string) => {
+    const effectiveRoomId = roomIdOverride ?? sessionId;
+    if (!effectiveRoomId) return;
     const socket = getSocket();
     if (!socket.connected) {
       toast.error('Not connected. Please wait, reconnecting…');
       return;
     }
-    socket.emit('send_message', { roomId: sessionId, content, sender });
+    // Join the room first if we're using an override (freshly created session)
+    if (roomIdOverride && roomIdOverride !== sessionId) {
+      socket.emit('join_room', roomIdOverride);
+    }
+    socket.emit('send_message', { roomId: effectiveRoomId, content, sender });
+    
+    if (sender === 'user') {
+      clearWakeUpTimer();
+      wakeUpTimerRef.current = setTimeout(() => {
+        setWakingUp(true);
+      }, 5000);
+    }
   };
 
   return { isConnected, isReconnecting, sendMessage };

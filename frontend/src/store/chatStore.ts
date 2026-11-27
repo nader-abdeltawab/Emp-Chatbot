@@ -6,11 +6,13 @@ interface ChatState {
   currentSessionId: string | null;
   messages: ChatMessage[];
   isTyping: boolean;
+  isWakingUp: boolean;
   setSessions: (sessions: ChatSession[]) => void;
   setCurrentSession: (id: string | null) => void;
   setMessages: (messages: ChatMessage[]) => void;
   addMessage: (message: ChatMessage) => void;
   setTyping: (value: boolean) => void;
+  setWakingUp: (value: boolean) => void;
   createNewSession: (session: ChatSession) => void;
   /** Append a streamed token to the last bot bubble (or create one). */
   appendToStreamingBot: (token: string) => void;
@@ -32,12 +34,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
   currentSessionId: null,
   messages: [],
   isTyping: false,
+  isWakingUp: false,
   crisisAlertActive: false,
   setSessions: (sessions) => set({ sessions }),
   setCurrentSession: (id) => set({ currentSessionId: id, crisisAlertActive: false }),
   setMessages: (messages) => set({ messages }),
-  addMessage: (message) => set({ messages: [...get().messages, message] }),
+  addMessage: (message) => set({ messages: [...get().messages, message], isWakingUp: false }),
   setTyping: (value) => set({ isTyping: value }),
+  setWakingUp: (value) => set({ isWakingUp: value }),
   createNewSession: (session) =>
     set({
       sessions: [session, ...get().sessions],
@@ -52,7 +56,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     if (last && last.sender === 'bot' && last.isStreaming) {
       const updated = [...msgs];
       updated[updated.length - 1] = { ...last, content: last.content + token };
-      set({ messages: updated, isTyping: false });
+      set({ messages: updated, isTyping: false, isWakingUp: false });
     } else {
       set({
         messages: [
@@ -65,6 +69,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
           } as ChatMessage,
         ],
         isTyping: false,
+        isWakingUp: false,
       });
     }
   },
@@ -78,9 +83,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const realIdx = msgs.length - 1 - idx;
       const updated = [...msgs];
       updated[realIdx] = { ...message, isStreaming: false };
-      set({ messages: updated });
+      set({ messages: updated, isWakingUp: false });
     } else {
-      set({ messages: [...msgs, message] });
+      set({ messages: [...msgs, message], isWakingUp: false });
     }
   },
 

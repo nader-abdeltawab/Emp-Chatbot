@@ -6,6 +6,7 @@ import ChatInput from '../components/chat/ChatInput';
 import ScrollToBottomButton from '../components/chat/ScrollToBottomButton';
 import { useAuthStore } from '../store/authStore';
 import { useChatStore } from '../store/chatStore';
+import { useLanguageStore } from '../store/languageStore';
 import { useSocket } from '../hooks/useSocket';
 import {
   createChatSession,
@@ -19,6 +20,7 @@ import toast from 'react-hot-toast';
 
 const ChatPage: React.FC = () => {
   const { user } = useAuthStore();
+  const { language, isRtl, t } = useLanguageStore();
   const {
     sessions,
     currentSessionId,
@@ -52,7 +54,7 @@ const ChatPage: React.FC = () => {
           setMessages(list[0].messages ?? []);
         }
       } catch (error) {
-        toast.error('Failed to load your conversations.');
+        toast.error(t('failedToLoadChats'));
       }
     };
     void load();
@@ -64,7 +66,7 @@ const ChatPage: React.FC = () => {
       const session = await fetchChatHistory(id);
       setMessages(session.messages ?? []);
     } catch {
-      toast.error('Failed to load chat history.');
+      toast.error(t('failedToLoadHistory'));
     }
     setSidebarOpen(false);
   };
@@ -72,10 +74,10 @@ const ChatPage: React.FC = () => {
   const handleNewChat = async () => {
     if (!user) return;
     try {
-      const session = await createChatSession(user.userId, 'New conversation');
+      const session = await createChatSession(user.userId, t('newConversationDefault'));
       createNewSession(session);
     } catch {
-      toast.error('Failed to create new chat.');
+      toast.error(t('failedToCreateChat'));
     }
   };
 
@@ -83,9 +85,9 @@ const ChatPage: React.FC = () => {
     try {
       await deleteChatSession(id);
       removeSession(id);
-      toast.success('Conversation deleted.');
+      toast.success(t('chatDeleted'));
     } catch {
-      toast.error('Failed to delete conversation.');
+      toast.error(t('failedToLoadChats'));
     }
   };
 
@@ -93,18 +95,30 @@ const ChatPage: React.FC = () => {
     try {
       await renameChatSession(id, newTitle);
       updateSessionTitle(id, newTitle);
-      toast.success('Conversation renamed.');
+      toast.success(t('chatRenamed'));
     } catch {
-      toast.error('Failed to rename conversation.');
+      toast.error(t('failedToLoadChats'));
     }
   };
 
   const handleSend = async (content: string) => {
-    if (!currentSessionId || !user) {
-      toast.error('Create or select a chat first.');
-      return;
+    if (!user) return;
+
+    // If no session exists yet, auto-create one before sending
+    let sessionId = currentSessionId;
+    if (!sessionId) {
+      try {
+        const session = await createChatSession(user.userId, t('newConversationDefault'));
+        createNewSession(session);
+        sessionId = session._id;
+      } catch {
+        toast.error(t('failedToCreateChat'));
+        return;
+      }
     }
-    sendMessage(content, 'user');
+
+    // Pass sessionId explicitly so useSocket doesn't rely on the stale closure
+    sendMessage(content, 'user', sessionId);
   };
 
   const handleScrollToBottom = () => {
@@ -119,17 +133,17 @@ const ChatPage: React.FC = () => {
 
   const handleExportChat = () => {
     if (messages.length === 0) {
-      toast.error('No messages to export.');
+      toast.error(t('noMessagesToExport'));
       return;
     }
 
     const currentSession = sessions.find((s) => s._id === currentSessionId);
-    const title = currentSession?.title ?? 'Chat history';
+    const title = currentSession?.title ?? t('newConversationDefault');
     const textContent = messages
       .map((m) => {
-        const time = new Date(m.timestamp).toLocaleString();
-        const role = m.sender === 'user' ? 'User' : 'Assistant';
-        const score = m.confidence !== undefined ? ` (Empathy Score: ${Math.round(m.confidence * 100)}%)` : '';
+        const time = new Date(m.timestamp).toLocaleString(language === 'ar' ? 'ar-EG' : 'en-US');
+        const role = m.sender === 'user' ? (language === 'ar' ? 'المستخدم' : 'User') : (language === 'ar' ? 'المساعد' : 'Assistant');
+        const score = m.confidence !== undefined ? ` (${t('empathyScore')}: ${Math.round(m.confidence * 100)}%)` : '';
         return `[${time}] ${role}${score}:\n${m.content}\n----------------------------------------\n`;
       })
       .join('\n');
@@ -143,11 +157,11 @@ const ChatPage: React.FC = () => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.success('Chat exported successfully!');
+    toast.success(t('chatExported'));
   };
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-background overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
       <Navbar onToggleSidebar={() => setSidebarOpen((v) => !v)} />
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <Sidebar
@@ -163,18 +177,18 @@ const ChatPage: React.FC = () => {
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2 text-xs text-slate-400">
               <div>
-                {currentSessionId ? 'You are chatting with the empathetic assistant.' : 'Start a new conversation.'}
+                {currentSessionId ? t('chattingWithBot') : t('startNewConversation')}
               </div>
               <div className="flex items-center gap-3">
                 {currentSessionId && (
                   <button
                     type="button"
                     onClick={handleExportChat}
-                    className="inline-flex items-center gap-1 text-[11px] text-slate-300 hover:text-slate-100 bg-surfaceMuted px-2 py-1 rounded-lg border border-border"
-                    title="Export chat history as text"
+                    className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-slate-100 bg-surfaceMuted px-2.5 py-1 rounded-lg border border-border transition"
+                    title={t('exportChat')}
                   >
                     <Download className="h-3 w-3" />
-                    Export Chat
+                    {t('exportChat')}
                   </button>
                 )}
                 <div className="flex items-center gap-2">
@@ -183,7 +197,7 @@ const ChatPage: React.FC = () => {
                       isConnected ? 'bg-emerald-400' : isReconnecting ? 'bg-amber-400' : 'bg-rose-500'
                     }`}
                   />
-                  <span>{isConnected ? 'Connected' : isReconnecting ? 'Reconnecting...' : 'Offline'}</span>
+                  <span>{isConnected ? t('connected') : isReconnecting ? t('reconnecting') : t('offline')}</span>
                 </div>
               </div>
             </div>
@@ -194,7 +208,7 @@ const ChatPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
                   <span>
-                    We noticed you might be going through a difficult time. Please reach out to your HR team or a certified mental health professional for immediate support.
+                    {t('crisisAlert')}
                   </span>
                 </div>
                 <button
@@ -218,7 +232,7 @@ const ChatPage: React.FC = () => {
             </div>
             <ChatInput
               onSend={handleSend}
-              disabled={!currentSessionId || !isConnected}
+              disabled={!isConnected}
               prefillValue={editPrefill}
               onPrefillConsumed={() => setEditPrefill('')}
             />
@@ -230,3 +244,4 @@ const ChatPage: React.FC = () => {
 };
 
 export default ChatPage;
+

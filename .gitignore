@@ -155,3 +155,7 @@ shared/
 # POSTMAN & TEST ARTIFACTS  (not part of deployable system)
 ###############################################################################
 postman/
+
+# Build artifacts (contain env files)
+services/*/dist.zip
+*.zip

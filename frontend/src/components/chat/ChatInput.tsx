@@ -1,5 +1,6 @@
 import React, { useState, KeyboardEvent, useRef, useEffect } from 'react';
 import { SendHorizonal, Mic, MicOff } from 'lucide-react';
+import { useLanguageStore } from '../../store/languageStore';
 import toast from 'react-hot-toast';
 
 interface ChatInputProps {
@@ -48,6 +49,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const { language, isRtl, t } = useLanguageStore();
 
   // Handle pre-fill from edit action
   useEffect(() => {
@@ -82,7 +84,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognitionClass) {
-      toast.error('Voice input is not supported in this browser.');
+      toast.error(t('voiceNotSupported'));
       return;
     }
 
@@ -93,7 +95,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
     }
 
     const recognition = new SpeechRecognitionClass();
-    recognition.lang = 'ar-SA';
+    recognition.lang = language === 'ar' ? 'ar-SA' : 'en-US';
     recognition.continuous = false;
     recognition.interimResults = false;
 
@@ -103,7 +105,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
     };
 
     recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
-      toast.error(`Voice error: ${event.error}`);
+      toast.error(`${t('voiceError')}: ${event.error}`);
       setIsListening(false);
     };
 
@@ -123,13 +125,13 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
         <button
           type="button"
           onClick={toggleVoice}
-          title={isListening ? 'Stop listening' : 'Voice input (Arabic)'}
+          title={isListening ? t('voiceListening') : t('voiceStart')}
           className={`inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border transition focus:outline-none focus:ring-2 focus:ring-primary ${
             isListening
               ? 'border-rose-500/50 bg-rose-500/20 text-rose-400 animate-pulse'
               : 'border-border bg-surfaceMuted text-slate-400 hover:bg-surface hover:text-slate-100'
           }`}
-          aria-label={isListening ? 'Stop voice input' : 'Start voice input'}
+          aria-label={isListening ? t('voiceListening') : t('voiceStart')}
         >
           {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
         </button>
@@ -141,11 +143,12 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={handleKeyDown}
             rows={1}
-            className="max-h-32 w-full resize-none bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
-            placeholder="Ask me anything about your workday…"
+            dir={isRtl ? 'rtl' : 'ltr'}
+            className="max-h-32 w-full resize-none bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none text-start"
+            placeholder={t('inputPlaceholder')}
           />
           <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
-            <span>Enter to send · Shift+Enter for new line</span>
+            <span>{t('enterToSendHint')}</span>
             <span>{value.length}/1000</span>
           </div>
         </div>
@@ -158,7 +161,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
             canSend
               ? 'bg-primary text-primary-foreground hover:bg-primary/90'
               : 'cursor-not-allowed bg-surfaceMuted text-slate-500 opacity-60'
-          }`}
+          } ${isRtl ? 'rotate-180' : ''}`}
           aria-label="Send message"
         >
           {isSending ? (
@@ -173,3 +176,4 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled, prefillValue, o
 };
 
 export default ChatInput;
+

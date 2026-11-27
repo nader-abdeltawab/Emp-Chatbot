@@ -7,6 +7,7 @@ import { ChatController } from './chat.controller';
 import { ChatGateway } from './chat.gateway';
 import { MetricsClient } from './metrics.client';
 import { ChatSession, ChatSessionSchema } from './schemas/chat.schema';
+import { ContextCacheService } from '../redis/context.cache';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ChatSession, ChatSessionSchema } from './schemas/chat.schema';
     ConfigModule,
   ],
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway, MetricsClient],
+  providers: [ChatService, ChatGateway, MetricsClient, ContextCacheService],
 })
 export class ChatModule { }
+

@@ -6,6 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { ChatSession, ChatSessionDocument } from './schemas/chat.schema';
 import { firstValueFrom } from 'rxjs';
 import { MetricsClient } from './metrics.client';
+import { ContextCacheService } from '../redis/context.cache';
 
 @Injectable()
 export class ChatService {
@@ -16,6 +17,7 @@ export class ChatService {
         private httpService: HttpService,
         private configService: ConfigService,
         private metricsClient: MetricsClient,
+        private contextCache: ContextCacheService,
     ) { }
 
     async createChat(userId: string, title?: string): Promise<ChatSession> {
@@ -43,6 +45,8 @@ export class ChatService {
     async deleteChat(chatId: string): Promise<void> {
         const result = await this.chatModel.findByIdAndDelete(chatId).exec();
         if (!result) throw new NotFoundException('Chat not found');
+        // Remove cached context so stale data doesn't linger in Redis
+        await this.contextCache.invalidate(chatId);
     }
 
     async renameChat(chatId: string, title: string): Promise<ChatSession> {
@@ -62,7 +66,8 @@ export class ChatService {
         chat.messages.push({ sender, content, timestamp: new Date(), confidence, reaction });
 
         // Auto-generate title based on the first user message
-        if (sender === 'user' && (!chat.title || chat.title === 'New conversation')) {
+        const defaultTitles = ['New conversation', 'New Chat', 'محادثة جديدة'];
+        if (sender === 'user' && (!chat.title || defaultTitles.includes(chat.title))) {
             chat.title = content.length > 30 ? content.substring(0, 30) + '...' : content;
         }
 
@@ -123,6 +128,16 @@ export class ChatService {
     }
 
 
+    private getNormalizedModelServiceUrl(): string {
+        let url =
+            this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
+        url = url.replace(/\/+$/, '');
+        if (!url.endsWith('/api/v1')) {
+            url = `${url}/api/v1`;
+        }
+        return url;
+    }
+
     /**
      * Streams tokens from model-service /predict/stream via SSE.
      * Calls `onToken` for each Arabic token received, then resolves
@@ -133,8 +148,8 @@ export class ChatService {
         context: { role: string; content: string }[],
         onToken: (token: string) => void,
     ): Promise<{ content: string; tokens_used: number }> {
-        const modelServiceUrl =
-            this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
+        const modelServiceUrl = this.getNormalizedModelServiceUrl();
+        const modelApiKey = this.configService.get<string>('MODEL_SERVICE_API_KEY');
 
         const payload = {
             model_id: 'qwen3b-ar',
@@ -143,10 +158,16 @@ export class ChatService {
             max_tokens: 256,
         };
 
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (modelApiKey) {
+            headers['x-api-key'] = modelApiKey;
+            headers['Authorization'] = `Bearer ${modelApiKey}`;
+        }
+
         // Use native fetch so we can read the SSE stream incrementally
         const response = await fetch(`${modelServiceUrl}/predict/stream`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers,
             body: JSON.stringify(payload),
         });
 
@@ -205,8 +226,8 @@ export class ChatService {
      * Fallback synchronous call (used by REST controller).
      */
     async getAIResponse(chatId: string, context: { role: string; content: string }[]) {
-        const modelServiceUrl =
-            this.configService.get<string>('MODEL_SERVICE_URL') || 'http://localhost:50051/api/v1';
+        const modelServiceUrl = this.getNormalizedModelServiceUrl();
+        const modelApiKey = this.configService.get<string>('MODEL_SERVICE_API_KEY');
 
         try {
             const payload = {
@@ -216,7 +237,13 @@ export class ChatService {
                 max_tokens: 256,
             };
 
-            const response$ = this.httpService.post(`${modelServiceUrl}/predict`, payload);
+            const headers: Record<string, string> = {};
+            if (modelApiKey) {
+                headers['x-api-key'] = modelApiKey;
+                headers['Authorization'] = `Bearer ${modelApiKey}`;
+            }
+
+            const response$ = this.httpService.post(`${modelServiceUrl}/predict`, payload, { headers });
             const response = await firstValueFrom(response$);
 
             await this.metricsClient.reportEvent('ai_response_generated', 'system', chatId, {

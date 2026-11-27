@@ -29,6 +29,7 @@ export function getSocket() {
       reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 10000,
+      timeout: 120000,
     }) as Socket<ServerToClientEvents, ClientToServerEvents>;
   }
   return socket;

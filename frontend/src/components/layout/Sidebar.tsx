@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Plus, Clock, Search, Trash2, Pencil, Check, X, MoreVertical } from 'lucide-react';
 import type { ChatSession } from '../../types';
 import { groupSessionsByDate, formatRelativeTime } from '../../utils/date';
+import { useLanguageStore } from '../../store/languageStore';
 
 interface SidebarProps {
   sessions: ChatSession[];
@@ -23,6 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   isOpen,
 }) => {
   const RENAME_MAX_LENGTH = 100;
+  const { language, isRtl, t } = useLanguageStore();
 
   const [search, setSearch] = useState('');
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
@@ -44,7 +46,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   const filtered = search.trim()
     ? sessions.filter((s) =>
-        (s.title ?? 'New conversation').toLowerCase().includes(search.toLowerCase()),
+        (s.title ?? t('newConversationDefault')).toLowerCase().includes(search.toLowerCase()),
       )
     : sessions;
 
@@ -60,29 +62,40 @@ const Sidebar: React.FC<SidebarProps> = ({
   const commitRename = (id: string) => {
     const trimmed = editValue.trim();
     if (!trimmed) { setEditingId(null); return; }
-    if (trimmed.length > RENAME_MAX_LENGTH) return; // block submission silently — UI already shows the error
+    if (trimmed.length > RENAME_MAX_LENGTH) return;
     onRenameSession(id, trimmed);
     setEditingId(null);
   };
 
+  const groupLabels: Record<string, string> = {
+    Today: t('today'),
+    Yesterday: t('yesterday'),
+    'Last 7 Days': t('last7Days'),
+    Older: t('older'),
+  };
+
   return (
     <aside
-      className={`fixed inset-y-16 left-0 z-30 w-72 transform border-r border-border bg-surface transition-transform duration-200 md:static md:translate-x-0 ${
-        isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+      className={`fixed inset-y-16 ${isRtl ? 'right-0 border-l' : 'left-0 border-r'} z-30 w-72 transform border-border bg-surface transition-transform duration-200 md:static md:translate-x-0 ${
+        isOpen
+          ? 'translate-x-0'
+          : isRtl
+          ? 'translate-x-full md:translate-x-0'
+          : '-translate-x-full md:translate-x-0'
       }`}
-      aria-label="Chat sessions"
+      aria-label={t('conversations')}
     >
       <div className="flex h-full flex-col">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <span className="text-sm font-semibold text-slate-200">Conversations</span>
+          <span className="text-sm font-semibold text-slate-200">{t('conversations')}</span>
           <button
             type="button"
             onClick={onNewChat}
-            className="inline-flex items-center gap-1 rounded-xl bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary"
           >
-            <Plus className="h-3 w-3" />
-            New chat
+            <Plus className="h-3.5 w-3.5" />
+            {t('newChat')}
           </button>
         </div>
 
@@ -94,7 +107,7 @@ const Sidebar: React.FC<SidebarProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search conversations…"
+              placeholder={t('searchConversations')}
               className="flex-1 bg-transparent text-slate-200 placeholder:text-slate-500 outline-none"
             />
             {search && (
@@ -108,17 +121,17 @@ const Sidebar: React.FC<SidebarProps> = ({
         {/* Session list */}
         <div className="flex-1 space-y-4 overflow-y-auto px-3 py-3 text-xs">
           {filtered.length === 0 && (
-            <p className="px-2 text-[11px] text-slate-500">No conversations found.</p>
+            <p className="px-2 text-[11px] text-slate-500">{t('noConversations')}</p>
           )}
 
-          {(['Today', 'Yesterday', 'Last 7 Days', 'Older'] as const).map((group) => {
-            const items = grouped[group];
+          {(['Today', 'Yesterday', 'Last 7 Days', 'Older'] as const).map((groupKey) => {
+            const items = grouped[groupKey];
             if (!items || items.length === 0) return null;
             return (
-              <div key={group}>
+              <div key={groupKey}>
                 <div className="mb-1 flex items-center gap-1 text-[10px] uppercase tracking-wide text-slate-500">
                   <Clock className="h-3 w-3" />
-                  {group}
+                  {groupLabels[groupKey]}
                 </div>
                 <div className="space-y-1">
                   {items.map((session) => (
@@ -169,7 +182,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                             </button>
                           </div>
                           {/* Character counter */}
-                          <div className={`mt-0.5 text-right text-[10px] ${
+                          <div className={`mt-0.5 text-end text-[10px] ${
                             editValue.length >= RENAME_MAX_LENGTH
                               ? 'text-rose-400 font-medium'
                               : editValue.length >= RENAME_MAX_LENGTH - 10
@@ -184,20 +197,20 @@ const Sidebar: React.FC<SidebarProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectSession(session._id)}
-                            className={`flex-1 px-2.5 py-2 text-left ${
+                            className={`flex-1 px-2.5 py-2 text-start ${
                               currentSessionId === session._id ? 'text-primary' : 'text-slate-300'
                             }`}
                           >
                             <div className="truncate text-[13px] font-medium">
-                              {session.title || 'New conversation'}
+                              {session.title || t('newConversationDefault')}
                             </div>
                             <div className="mt-0.5 text-[11px] text-slate-500">
-                              {formatRelativeTime(session.updatedAt ?? session.createdAt ?? new Date().toISOString())}
+                              {formatRelativeTime(session.updatedAt ?? session.createdAt ?? new Date().toISOString(), language)}
                             </div>
                           </button>
 
                           {/* Context menu trigger */}
-                          <div className="relative mr-1 opacity-0 transition-opacity group-hover:opacity-100">
+                          <div className="relative mx-1 opacity-0 transition-opacity group-hover:opacity-100">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -211,7 +224,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
                             {menuOpenId === session._id && (
                               <div
-                                className="absolute right-0 top-7 z-50 min-w-[130px] rounded-xl border border-border bg-surface p-1 shadow-card"
+                                className={`absolute ${isRtl ? 'left-0' : 'right-0'} top-7 z-50 min-w-[130px] rounded-xl border border-border bg-surface p-1 shadow-card`}
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 <button
@@ -220,7 +233,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] text-slate-300 hover:bg-surfaceMuted"
                                 >
                                   <Pencil className="h-3 w-3" />
-                                  Rename
+                                  {t('rename')}
                                 </button>
                                 <button
                                   type="button"
@@ -232,7 +245,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] text-rose-400 hover:bg-rose-500/10"
                                 >
                                   <Trash2 className="h-3 w-3" />
-                                  Delete
+                                  {t('delete')}
                                 </button>
                               </div>
                             )}
@@ -252,3 +265,4 @@ const Sidebar: React.FC<SidebarProps> = ({
 };
 
 export default Sidebar;
+

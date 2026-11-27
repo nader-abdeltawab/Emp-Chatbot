@@ -1,9 +1,21 @@
 import type { ChatSession } from '../types';
+import { useLanguageStore } from '../store/languageStore';
 
-export function formatRelativeTime(date: string | Date) {
+export function formatRelativeTime(date: string | Date, lang: 'ar' | 'en' = 'ar') {
   const d = typeof date === 'string' ? new Date(date) : date;
   const diff = Date.now() - d.getTime();
   const minutes = Math.round(diff / (1000 * 60));
+  
+  if (lang === 'ar') {
+    if (minutes < 1) return 'منذ قليل';
+    if (minutes < 60) return `منذ ${minutes} د`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `منذ ${hours} س`;
+    const days = Math.round(hours / 24);
+    if (days === 1) return 'أمس';
+    return `منذ ${days} يوم`;
+  }
+
   if (minutes < 1) return 'just now';
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
@@ -14,7 +26,7 @@ export function formatRelativeTime(date: string | Date) {
 }
 
 export function groupSessionsByDate(sessions: ChatSession[]) {
-  const groups: Record<string, ChatSession[]> = {
+  const groups: Record<'Today' | 'Yesterday' | 'Last 7 Days' | 'Older', ChatSession[]> = {
     Today: [],
     Yesterday: [],
     'Last 7 Days': [],
@@ -41,4 +53,5 @@ export function groupSessionsByDate(sessions: ChatSession[]) {
 
   return groups;
 }
+
 

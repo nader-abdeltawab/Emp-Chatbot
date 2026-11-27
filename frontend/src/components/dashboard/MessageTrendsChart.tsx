@@ -1,15 +1,18 @@
 import React from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import type { TimeSeriesPoint } from '../../types';
+import { useLanguageStore } from '../../store/languageStore';
 
 interface Props {
   data: TimeSeriesPoint[];
 }
 
 const MessageTrendsChart: React.FC<Props> = ({ data }) => {
+  const { t } = useLanguageStore();
+
   return (
     <div className="h-64 rounded-2xl border border-border bg-surface p-4 shadow-card">
-      <div className="mb-2 text-sm font-semibold text-slate-100">Message Trends (Last 7 Days)</div>
+      <div className="mb-2 text-sm font-semibold text-slate-100">{t('messageTrendsTitle')}</div>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data}>
           <defs>
@@ -41,4 +44,5 @@ const MessageTrendsChart: React.FC<Props> = ({ data }) => {
 };
 
 export default MessageTrendsChart;
+
 

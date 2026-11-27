@@ -1,6 +1,7 @@
 import React from 'react';
 import { MessageCircle, Users, Activity, Timer, Cpu, Hash } from 'lucide-react';
 import type { AnalyticsSummary } from '../../types';
+import { useLanguageStore } from '../../store/languageStore';
 
 interface Props {
   summary: AnalyticsSummary | null;
@@ -27,35 +28,38 @@ const StatCard: React.FC<{
 );
 
 const StatsCards: React.FC<Props> = ({ summary, totalTokens, activeSessions, avgResponseMs, cacheHitRate, avgConfidence, avgMessageLength }) => {
+  const { t } = useLanguageStore();
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <StatCard icon={<MessageCircle className="h-4 w-4" />} label="Total Messages" value={summary?.totalMessages ?? 0} />
-      <StatCard icon={<Users className="h-4 w-4" />} label="Total Users" value={summary?.totalUsers ?? 0} />
-      <StatCard icon={<Activity className="h-4 w-4" />} label="Active Sessions" value={activeSessions} />
-      <StatCard icon={<Hash className="h-4 w-4" />} label="Total Tokens" value={totalTokens} />
+      <StatCard icon={<MessageCircle className="h-4 w-4" />} label={t('totalMessages')} value={summary?.totalMessages ?? 0} />
+      <StatCard icon={<Users className="h-4 w-4" />} label={t('totalUsers')} value={summary?.totalUsers ?? 0} />
+      <StatCard icon={<Activity className="h-4 w-4" />} label={t('activeSessions')} value={activeSessions} />
+      <StatCard icon={<Hash className="h-4 w-4" />} label={t('totalTokensMetric')} value={totalTokens} />
       <StatCard
         icon={<Timer className="h-4 w-4" />}
-        label="Avg Response Time"
-        value={avgResponseMs != null ? `${Math.round(avgResponseMs)} ms` : 'N/A'}
+        label={t('avgResponseTime')}
+        value={avgResponseMs != null ? `${Math.round(avgResponseMs)} ${t('msUnit')}` : t('na')}
       />
       <StatCard
         icon={<Cpu className="h-4 w-4" />}
-        label="Cache Hit Rate"
-        value={cacheHitRate != null ? `${cacheHitRate.toFixed(1)}%` : 'N/A'}
+        label={t('cacheHitRate')}
+        value={cacheHitRate != null ? `${cacheHitRate.toFixed(1)}%` : t('na')}
       />
       <StatCard
         icon={<Activity className="h-4 w-4" />}
-        label="Model Confidence"
-        value={avgConfidence != null ? `${avgConfidence.toFixed(1)}%` : 'N/A'}
+        label={t('modelConfidence')}
+        value={avgConfidence != null ? `${avgConfidence.toFixed(1)}%` : t('na')}
       />
       <StatCard
         icon={<MessageCircle className="h-4 w-4" />}
-        label="Avg Message Length"
-        value={avgMessageLength != null ? `${avgMessageLength} chars` : 'N/A'}
+        label={t('avgMessageLength')}
+        value={avgMessageLength != null ? `${avgMessageLength} ${t('charsUnit')}` : t('na')}
       />
     </div>
   );
 };
 
 export default StatsCards;
+
 

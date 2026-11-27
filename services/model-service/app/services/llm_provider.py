@@ -38,6 +38,11 @@ STOP_STRINGS = [
     "\n\nUser:", "\n\nHuman:",
     "\nالمستخدم:", "\nالإنسان:", "\nالنظام:", "\nالمساعد:",
     "\n\nالمستخدم:", "\n\nالمساعد:",
+    # Guard against the model continuing as the user (first-person user voice)
+    "\nأنا أشعر", "\n\nأنا أشعر",
+    "\nأنا سعيد", "\n\nأنا سعيد",
+    "\nأنا حزين", "\n\nأنا حزين",
+    "\nأنا قلق", "\n\nأنا قلق",
 ]
 
 
@@ -142,12 +147,30 @@ class LLMProvider:
                     torch_dtype = torch.float16
                     logger.info("CUDA does not natively support bfloat16. Selecting float16.")
 
-                max_memory = {0: "3.5GiB", "cpu": "8GiB"}
+                # Check if running in deployed environment (Modal / Production) vs Local Development
+                is_deployed = (
+                    settings.ENVIRONMENT.lower() in ["production", "modal", "cloud"]
+                    or bool(os.getenv("MODAL_ENVIRONMENT"))
+                    or bool(os.getenv("MODAL_IMAGE_ID"))
+                )
+
+                if is_deployed:
+                    logger.info("Running in DEPLOYED/MODAL environment — allocating full GPU memory.")
+                    max_memory = None
+                    # device_map="auto" is fine on Modal (large GPU, no page file constraint)
+                else:
+                    logger.info(
+                        "Running in LOCAL DEVELOPMENT — loading directly to CUDA to bypass Windows page-file limit."
+                    )
+                    # Load straight to GPU: avoids safetensors CPU mmap (which requires Windows
+                    # page file to be as large as the model, causing error 1455 on small systems).
+                    device_map = {"": "cuda:0"}
+                    max_memory = None  # let PyTorch manage VRAM directly
 
                 if settings.QUANTIZATION in ["4bit", "8bit"]:
                     bnb_config, bnb_ok = _try_load_bnb_config(settings.QUANTIZATION)
                     if not bnb_ok:
-                        logger.info("Running without BNB quantization (bfloat16/float16 GPU fallback).")
+                        logger.info("Running without BNB quantization (bfloat16/float16 GPU fallback.")
             else:
                 logger.warning("CUDA not available — loading on CPU (float32, slow).")
                 torch_dtype = torch.float32
@@ -161,9 +184,8 @@ class LLMProvider:
                 quantization_config=bnb_config,
                 device_map=device_map,
                 max_memory=max_memory,
-                torch_dtype=torch_dtype,
+                dtype=torch_dtype,          # `torch_dtype` is deprecated — use `dtype`
                 trust_remote_code=True,
-                low_cpu_mem_usage=True,
             )
             self.model.eval()
 
@@ -263,7 +285,7 @@ class LLMProvider:
         self,
         inputs: dict,
         max_new_tokens: int,
-        temperature: float = 0.7,
+        temperature: float = 0.5,
         top_p: float = 0.8,
         top_k: int = 20,
     ) -> str:

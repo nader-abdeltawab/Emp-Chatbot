@@ -1,10 +1,36 @@
 import json
-from fastapi import APIRouter, HTTPException
+import secrets
+from fastapi import APIRouter, HTTPException, Security, Depends, status
+from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import StreamingResponse
 from app.models.schemas import PredictionRequest, PredictionResponse
 from app.services.llm_provider import llm_provider
+from app.core.config import settings
 
-router = APIRouter()
+api_key_header = APIKeyHeader(name="x-api-key", auto_error=False)
+bearer_auth = HTTPBearer(auto_error=False)
+
+
+async def verify_api_key(
+    header_key: str | None = Security(api_key_header),
+    bearer_creds: HTTPAuthorizationCredentials | None = Security(bearer_auth),
+):
+    """
+    Validates API key if settings.API_KEY is configured using constant-time comparison.
+    Supports either 'x-api-key' header or 'Authorization: Bearer <key>'.
+    """
+    if not settings.API_KEY:
+        return
+
+    provided_key = header_key or (bearer_creds.credentials if bearer_creds else None)
+    if not provided_key or not secrets.compare_digest(provided_key, settings.API_KEY):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing API key",
+        )
+
+
+router = APIRouter(dependencies=[Depends(verify_api_key)])
 
 
 @router.post("/predict", response_model=PredictionResponse)

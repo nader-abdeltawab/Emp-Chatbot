@@ -1,15 +1,18 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import type { TimeSeriesPoint } from '../../types';
+import { useLanguageStore } from '../../store/languageStore';
 
 interface Props {
   data: TimeSeriesPoint[];
 }
 
 const TokenUsageChart: React.FC<Props> = ({ data }) => {
+  const { t } = useLanguageStore();
+
   return (
     <div className="h-64 rounded-2xl border border-border bg-surface p-4 shadow-card">
-      <div className="mb-2 text-sm font-semibold text-slate-100">Token Usage</div>
+      <div className="mb-2 text-sm font-semibold text-slate-100">{t('tokenUsageTitle')}</div>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data}>
           <defs>
@@ -33,4 +36,5 @@ const TokenUsageChart: React.FC<Props> = ({ data }) => {
 };
 
 export default TokenUsageChart;
+
 

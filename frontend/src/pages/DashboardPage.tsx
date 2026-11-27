@@ -13,6 +13,8 @@ import type { MetricEvent, TimeSeriesPoint } from '../types';
 import toast from 'react-hot-toast';
 import EmotionTrendsChart, { EmotionTrendPoint } from '../components/dashboard/EmotionTrendsChart';
 
+import { useLanguageStore } from '../store/languageStore';
+
 function buildEmotionTrends(events: MetricEvent[]): EmotionTrendPoint[] {
   const map = new Map<string, Record<string, number>>();
   events.forEach((ev) => {
@@ -59,6 +61,7 @@ function buildDailySeries(events: MetricEvent[], field: 'count' | 'tokens'): Tim
 const DashboardPage: React.FC = () => {
   const { summary, messageTrends, tokenUsage, serviceHealth, recentEvents, setSummary, setMessageTrends, setTokenUsage, setServiceHealth, setRecentEvents } =
     useDashboardStore();
+  const { language, isRtl, t } = useLanguageStore();
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState<DashboardCategory>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -166,7 +169,7 @@ const DashboardPage: React.FC = () => {
   }, [recentEvents]);
 
   return (
-    <div className="flex h-screen flex-col bg-background overflow-hidden">
+    <div className="flex h-screen flex-col bg-background overflow-hidden" dir={isRtl ? 'rtl' : 'ltr'}>
       <Navbar onToggleSidebar={() => setSidebarOpen((v) => !v)} />
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         <DashboardSidebar
