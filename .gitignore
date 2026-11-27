@@ -159,3 +159,10 @@ postman/
 # Build artifacts (contain env files)
 services/*/dist.zip
 *.zip
+
+# Local-only helper files
+capture_golden_state.sh
+reset_demo_state.sh
+upload_model.py
+metrics_db_backup.sql
+*.sql
